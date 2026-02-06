@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Quản lý sinh viên</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+        }
+        input {
+            margin: 5px 0;
+            padding: 6px;
+            width: 300px;
+        }
+        button {
+            padding: 6px 12px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+        table {
+            border-collapse: collapse;
+            margin-top: 20px;
+            width: 100%;
+        }
+        th, td {
+            border: 1px solid #aaa;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background-color: #f0f0f0;
+        }
+    </style>
+</head>
+<body>
+
+<h2>Nhập thông tin sinh viên</h2>
+
+<input id="maSV" placeholder="Mã sinh viên"><br>
+<input id="hoTen" placeholder="Họ và tên"><br>
+<input id="ngaySinh" type="date"><br>
+<input id="lop" placeholder="Lớp"><br>
+<input id="gpa" type="number" step="0.01" placeholder="GPA"><br>
+
+<button onclick="addStudent()">Thêm sinh viên</button>
+<button onclick="updateStudent()">Cập nhật sinh viên</button>
+
+<h2>Danh sách sinh viên</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>Mã SV</th>
+            <th>Họ tên</th>
+            <th>Ngày sinh</th>
+            <th>Lớp</th>
+            <th>GPA</th>
+            <th>Hành động</th>
+        </tr>
+    </thead>
+    <tbody id="studentTable"></tbody>
+</table>
+
+<script>
+    class Student {
+        constructor(maSV, hoTen, ngaySinh, lop, gpa) {
+            this.maSV = maSV;
+            this.hoTen = hoTen;
+            this.ngaySinh = ngaySinh;
+            this.lop = lop;
+            this.gpa = gpa;
+        }
+
+        update(hoTen, ngaySinh, lop, gpa) {
+            this.hoTen = hoTen;
+            this.ngaySinh = ngaySinh;
+            this.lop = lop;
+            this.gpa = gpa;
+        }
+    }
+
+    let students = [];
+    let selectedIndex = -1;
+
+    function addStudent() {
+        const maSV = maSVInput().value;
+        const hoTen = hoTenInput().value;
+        const ngaySinh = ngaySinhInput().value;
+        const lop = lopInput().value;
+        const gpa = gpaInput().value;
+
+        if (!maSV || !hoTen) {
+            alert("Vui lòng nhập đầy đủ thông tin!");
+            return;
+        }
+
+        const student = new Student(maSV, hoTen, ngaySinh, lop, gpa);
+        students.push(student);
+        renderTable();
+        clearForm();
+    }
+
+    function selectStudent(index) {
+        const s = students[index];
+        selectedIndex = index;
+
+        maSVInput().value = s.maSV;
+        hoTenInput().value = s.hoTen;
+        ngaySinhInput().value = s.ngaySinh;
+        lopInput().value = s.lop;
+        gpaInput().value = s.gpa;
+
+        maSVInput().disabled = true;
+    }
+
+    function updateStudent() {
+        if (selectedIndex === -1) {
+            alert("Vui lòng chọn sinh viên cần cập nhật!");
+            return;
+        }
+
+        students[selectedIndex].update(
+            hoTenInput().value,
+            ngaySinhInput().value,
+            lopInput().value,
+            gpaInput().value
+        );
+
+        renderTable();
+        clearForm();
+    }
+
+    function renderTable() {
+        const tbody = document.getElementById("studentTable");
+        tbody.innerHTML = "";
+
+        students.forEach((s, index) => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${s.maSV}</td>
+                    <td>${s.hoTen}</td>
+                    <td>${s.ngaySinh}</td>
+                    <td>${s.lop}</td>
+                    <td>${s.gpa}</td>
+                    <td>
+                        <button onclick="selectStudent(${index})">Sửa</button>
+                    </td>
+                </tr>
+            `;
+        });
+    }
+
+    function clearForm() {
+        maSVInput().value = "";
+        hoTenInput().value = "";
+        ngaySinhInput().value = "";
+        lopInput().value = "";
+        gpaInput().value = "";
+        maSVInput().disabled = false;
+        selectedIndex = -1;
+    }
+
+    const maSVInput = () => document.getElementById("maSV");
+    const hoTenInput = () => document.getElementById("hoTen");
+    const ngaySinhInput = () => document.getElementById("ngaySinh");
+    const lopInput = () => document.getElementById("lop");
+    const gpaInput = () => document.getElementById("gpa");
+</script>
+
+</body>
+</html>
